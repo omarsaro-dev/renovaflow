@@ -1,5 +1,7 @@
 # RenovaFlow
 
+![Next.js](https://img.shields.io/badge/Next.js_14-000000?logo=nextdotjs) ![Prisma](https://img.shields.io/badge/Prisma-2D3748?logo=prisma) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+
 Customer-facing construction project management for small contractors. Teams plan jobs, track tasks and budgets, share photo updates with customers, and collect approvals on change orders — all from one app.
 
 Built with **Next.js 14 (App Router)**, **Prisma + PostgreSQL**, **NextAuth v5 (beta, JWT)**, **Zod**, and **Tailwind CSS**.
@@ -28,6 +30,16 @@ Built with **Next.js 14 (App Router)**, **Prisma + PostgreSQL**, **NextAuth v5 (
 - Roles: Admin, Manager, Worker, Customer
 - Workers only see projects they're assigned to (project membership)
 - Customers only see their own projects and customer-visible files/updates
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[Team app] --> A[API routes + role checks]
+  C[Customer portal] --> A
+  A --> P[(PostgreSQL via Prisma)]
+  A --> F[Local file storage]
+```
 
 ## Getting started
 
@@ -146,3 +158,22 @@ src/
   path segments.
 - Notification `link` values keep team and customer views on their OWN side of
   the app (`/app/...` vs `/portal/...`) to enforce separation.
+
+## Environment variables
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `NEXTAUTH_SECRET` | Long random string |
+| `NEXTAUTH_URL` | Public base URL |
+| `UPLOAD_DIR`, `THUMB_DIR` | Upload folders |
+| `MAX_FILE_SIZE_MB` | Upload size limit |
+
+## Known limitations
+- No automated tests
+- Password reset emails are not sent; the reset link is only returned outside production
+- Uploads are stored on local disk, which does not persist on serverless hosts such as Vercel
+- The demo seed wipes demo tables and uses a shared demo password; do not run it on real data
+
+## Author
+**Omar Saro**, [GitHub](https://github.com/omarsaro-dev)
